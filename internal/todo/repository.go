@@ -61,6 +61,10 @@ func (r *todoRepositoryImpl) FindByID(ID int) (Todo, error) {
 	row := r.db.QueryRow(query, ID)
 	err := row.Scan(&todo.ID, &todo.Title, &todo.IsDone, &todo.CreatedAt)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return Todo{}, ErrNotFound
+		}
+
 		return Todo{}, err
 	}
 

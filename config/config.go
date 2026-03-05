@@ -20,7 +20,7 @@ type EnvConfig struct {
 func LoadEnv() *EnvConfig {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatal("")
+		log.Fatal("Failed to load .env")
 	}
 
 	DBHost := getEnvKey("DB_HOST")

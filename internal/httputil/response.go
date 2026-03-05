@@ -25,6 +25,6 @@ func NewCreatedResponse(message string, data any) *APIResponse {
 	return &APIResponse{StatusCode: 201, Message: message, Data: data}
 }
 
-func NewNoContentResponse(message string, data any) *APIResponse {
+func NewNoContentResponse() *APIResponse {
 	return &APIResponse{StatusCode: 204}
 }

@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/sigwaldostepan/go-todo/config"
 	"github.com/sigwaldostepan/go-todo/internal/middleware"
 	"github.com/sigwaldostepan/go-todo/internal/todo"
@@ -34,8 +35,10 @@ func main() {
 		log.Fatalf("Failed to ping database: %s", err)
 	}
 
+	validate := validator.New()
+
 	todoRepository := todo.NewTodoRepository(db)
-	todoHandler := todo.NewTodoHandler(todoRepository)
+	todoHandler := todo.NewTodoHandler(todoRepository, validate)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /todos", todoHandler.GetTodos)

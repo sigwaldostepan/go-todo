@@ -1,7 +1,6 @@
 package todo
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -22,7 +21,8 @@ type TodoHandler interface {
 }
 
 type todoHandlerImpl struct {
-	repo TodoRepository
+	repo     TodoRepository
+	validate *validator.Validate
 }
 
 const reqBodyLimit = 1048576
@@ -55,7 +55,7 @@ func (h *todoHandlerImpl) GetTodoByID(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		var apiErr *httputil.APIError
 
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, ErrNotFound) {
 			msg := fmt.Sprintf("Todo with ID %d not found", ID)
 			apiErr = httputil.NewNotFoundError(msg)
 		} else {
@@ -80,10 +80,10 @@ func (h *todoHandlerImpl) CreateTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		apiErr := httputil.NewInternalServerError("Error decoding payload")
 		httputil.SendError(w, apiErr)
+		return
 	}
 
-	validate := validator.New()
-	err = createTodoDTO.Validate(validate)
+	err = createTodoDTO.Validate(h.validate)
 	if err != nil {
 		apiErr := httputil.NewBadRequestError(err.Error())
 		httputil.SendError(w, apiErr)
@@ -119,10 +119,10 @@ func (h *todoHandlerImpl) UpdateTodo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		apiResp := httputil.NewInternalServerError("Error decoding payload")
 		httputil.SendError(w, apiResp)
+		return
 	}
 
-	validate := validator.New()
-	err = updateTodoDTO.Validate(validate)
+	err = updateTodoDTO.Validate(h.validate)
 	if err != nil {
 		apiErr := httputil.NewBadRequestError(err.Error())
 		httputil.SendError(w, apiErr)
@@ -174,6 +174,6 @@ func (h *todoHandlerImpl) DeleteTodo(w http.ResponseWriter, r *http.Request) {
 	httputil.SendResponse(w, resp)
 }
 
-func NewTodoHandler(repo TodoRepository) *todoHandlerImpl {
-	return &todoHandlerImpl{repo: repo}
+func NewTodoHandler(repo TodoRepository, validate *validator.Validate) TodoHandler {
+	return &todoHandlerImpl{repo: repo, validate: validate}
 }
